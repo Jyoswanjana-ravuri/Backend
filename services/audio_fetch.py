@@ -34,18 +34,15 @@ def fetch_and_save_audio():
         try:
             # Let's inspect keys briefly if it's the first item
             if count == 0:
-                print("First item keys: ", item.keys())
-                
+                print("First item keys: ", item.keys())            
             # typical keys: 'chapter', 'verse', 'audio'
             # adjust these if the dataset has different column names like 'chapter_id', 'verse_id' or 'id'
             # For JDhruv14 dataset, they often use 'chapter' and 'verse'
             chapter = int(item.get('chapter', item.get('Chapter', 1)))
-            verse = int(item.get('verse', item.get('Verse', 1)))
-            
+            verse = int(item.get('verse', item.get('Verse', 1)))    
             audio_data = item.get('audio')
             if not audio_data or 'bytes' not in audio_data:
                 continue
-                
             audio_bytes = audio_data['bytes']
             
             # create chapter directory

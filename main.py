@@ -63,13 +63,11 @@ def get_sloka(
         Shloka.chapter == chapter_id,
         Shloka.verse == shloka_id
     ).first()
-
     if not db_sloka:
         raise HTTPException(
             status_code=404, 
             detail=f"Sloka not found for Chapter {chapter_id}, Shloka {shloka_id}"
         )
-
     return {
         "chapter_id": db_sloka.chapter,
         "shloka_id": db_sloka.verse,
@@ -78,7 +76,6 @@ def get_sloka(
         "english_meaning": db_sloka.english_meaning,
         "audio_url": str(request.base_url) + f"audio/{chapter_id}/{shloka_id}.wav"
     }
-
 @app.post("/managuru", response_model=GuidanceResponse)
 async def get_guidance(request: GuidanceRequest):
     """
