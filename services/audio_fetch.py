@@ -3,6 +3,11 @@ import sys
 import sys
 from datasets import load_dataset, Audio
 from dotenv import load_dotenv
+import subprocess
+from static_ffmpeg import add_paths
+
+# Add ffmpeg to path for MP3 conversion
+add_paths()
 
 # Load environment variables (including HF_TOKEN)
 load_dotenv()
@@ -38,23 +43,37 @@ def fetch_and_save_audio():
             # typical keys: 'chapter', 'verse', 'audio'
             # adjust these if the dataset has different column names like 'chapter_id', 'verse_id' or 'id'
             # For JDhruv14 dataset, they often use 'chapter' and 'verse'
-            chapter = int(item.get('chapter', item.get('Chapter', 1)))
-            verse = int(item.get('verse', item.get('Verse', 1)))    
+            shloka_id = item.get('shloka_id')
+            if not shloka_id:
+                # Fallback to old behavior if shloka_id is missing
+                chapter = int(item.get('chapter', item.get('Chapter', 1)))
+                verse = int(item.get('verse', item.get('Verse', 1)))
+                shloka_id = f"{chapter}_{verse}"
             audio_data = item.get('audio')
             if not audio_data or 'bytes' not in audio_data:
                 continue
             audio_bytes = audio_data['bytes']
             
-            # create chapter directory
-            chap_dir = os.path.join(AUDIO_DIR, str(chapter))
-            os.makedirs(chap_dir, exist_ok=True)
+            file_path = os.path.join(AUDIO_DIR, f"{shloka_id}.mp3")
             
-            file_path = os.path.join(chap_dir, f"{verse}.wav")
-            
-            # Write raw bytes directly if it doesn't exist
+            # If MP3 doesn't exist, we need to convert from dataset
             if not os.path.exists(file_path):
-                with open(file_path, 'wb') as f:
+                # Temporary WAV file path
+                temp_wav = os.path.join(AUDIO_DIR, f"temp_{shloka_id}.wav")
+                with open(temp_wav, 'wb') as f:
                     f.write(audio_bytes)
+                
+                # Convert WAV to MP3 using ffmpeg
+                try:
+                    subprocess.run([
+                        "ffmpeg", "-y", "-i", temp_wav,
+                        "-acodec", "libmp3lame",
+                        file_path
+                    ], capture_output=True, check=True)
+                finally:
+                    # Clean up temp WAV
+                    if os.path.exists(temp_wav):
+                        os.remove(temp_wav)
             
             count += 1
             if count % 100 == 0:

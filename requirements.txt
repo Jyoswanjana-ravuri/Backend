@@ -12,3 +12,5 @@ bitsandbytes
 scipy
 datasets
 soundfile
+pydub
+static-ffmpeg

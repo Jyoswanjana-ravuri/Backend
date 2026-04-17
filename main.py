@@ -74,7 +74,7 @@ def get_sloka(
         "shloka_sanskrit": db_sloka.sanskrit_text,
         "transliteration": db_sloka.transliteration,
         "english_meaning": db_sloka.english_meaning,
-        "audio_url": str(request.base_url) + f"audio/{chapter_id}/{shloka_id}.wav"
+        "audio_url": str(request.base_url) + f"audio/{chapter_id}_{shloka_id}.mp3"
     }
 @app.post("/managuru", response_model=GuidanceResponse)
 async def get_guidance(request: GuidanceRequest):
